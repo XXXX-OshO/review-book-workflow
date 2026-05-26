@@ -1,0 +1,42 @@
+# macOS / editor noise
+.DS_Store
+
+# Dependencies and caches
+node_modules/
+__pycache__/
+*.pyc
+
+# Source teaching materials and bulky binary assets
+*.ppt
+*.pptx
+*.pdf
+*.xlsx
+*.xls
+*.doc
+*.docx
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.mp4
+*.mov
+*.mp3
+*.wav
+*.ttf
+*.otf
+
+# Generated pipeline outputs
+output/
+output_*/
+batch_output/
+tmp/
+tmp_*/
+
+# Local source-material folders
+input/pdf/
+input/ppt/
+input/reference/
+input/course_outline.json
+图片素材/
+字体/

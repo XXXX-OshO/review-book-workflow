@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "review-book.lessonData.v1",
+  "meta": {
+    "course": "CAI",
+    "level": "L1",
+    "unit": 13,
+    "learningCycle": 1,
+    "theme": "Places at School",
+    "bookTitle": "My Review Book",
+    "subtitle": "UNIT 13 LEARNING CYCLE 1",
+    "majorCourseLabel": "Major Course",
+    "website": "www.vipkid.com.cn",
+    "language": "en-US"
+  },
+  "content": {
+    "vocabulary": {
+      "moduleName": "Vocabulary",
+      "instructionDisplay": "Look, Listen, and Say",
+      "words": [
+        { "id": "classroom", "word": "classroom", "image": "assets/vocabulary/classroom.png", "sourceSlides": [3, 4], "reviewBookPages": [5, 6] },
+        { "id": "library", "word": "library", "image": "assets/vocabulary/library.png", "sourceSlides": [3, 4], "reviewBookPages": [5, 6] },
+        { "id": "hallway", "word": "hallway", "image": "assets/vocabulary/hallway.png", "sourceSlides": [3, 4], "reviewBookPages": [5, 6] },
+        { "id": "playground", "word": "playground", "image": "assets/vocabulary/playground.png", "sourceSlides": [3, 5], "reviewBookPages": [5, 6] }
+      ]
+    },
+    "phonics": {
+      "moduleName": "Phonics",
+      "items": [
+        { "id": "a_ant", "letterUpper": "A", "letterLower": "a", "sound": "/æ/", "word": "ant", "highlightLetter": "a", "image": "assets/phonics/ant.png", "sourceSlides": [1, 9], "reviewBookPages": [7, 9, 10] },
+        { "id": "b_balloon", "letterUpper": "B", "letterLower": "b", "sound": "/b/", "word": "balloon", "highlightLetter": "b", "image": "assets/phonics/balloon.png", "sourceSlides": [1, 13], "reviewBookPages": [7, 9, 11] },
+        { "id": "c_cup", "letterUpper": "C", "letterLower": "c", "sound": "/k/", "word": "cup", "highlightLetter": "c", "image": "assets/phonics/cup.png", "sourceSlides": [1, 20], "reviewBookPages": [8, 9, 12] },
+        { "id": "d_desk", "letterUpper": "D", "letterLower": "d", "sound": "/d/", "word": "desk", "highlightLetter": "d", "image": "assets/phonics/desk.png", "sourceSlides": [1, 24], "reviewBookPages": [8, 9, 13] }
+      ]
+    },
+    "copying": {
+      "moduleName": "Copying",
+      "instructionDisplay": "Look, Copy, and Say",
+      "items": ["a_ant", "b_balloon", "c_cup", "d_desk"],
+      "letterColors": {
+        "a_ant": "#ec008c",
+        "b_balloon": "#27b6d7",
+        "c_cup": "#f39c12",
+        "d_desk": "#f58aa8"
+      }
+    },
+    "hfw": {
+      "moduleName": "HFW",
+      "words": [
+        {
+          "id": "am",
+          "word": "am",
+          "examples": [
+            { "text": "I am Mike.", "highlight": "am", "image": "assets/hfw/am_mike.png" },
+            { "text": "I am Meg.", "highlight": "am", "image": "assets/hfw/am_meg.png" }
+          ]
+        },
+        {
+          "id": "read",
+          "word": "read",
+          "examples": [
+            { "text": "I read.", "highlight": "read", "image": "assets/hfw/read_mike.png" },
+            { "text": "I read.", "highlight": "read", "image": "assets/hfw/read_meg.png" },
+            { "text": "We like to read.", "highlight": "read", "image": "assets/hfw/read_group.png" }
+          ]
+        }
+      ]
+    },
+    "sentences": {
+      "moduleName": "Sentences",
+      "dialoguePages": [
+        {
+          "pageType": "sentence_dialogue",
+          "instruction": { "text": "Look, Listen, and Act Out", "actions": ["look", "listen", "actOut"] },
+          "scenes": [
+            {
+              "sceneAsset": "assets/sentences/scene_reading_1.png",
+              "bubbles": [
+                { "text": "What are you doing?", "role": "question" },
+                { "text": "I’m reading.", "role": "answer" }
+              ]
+            },
+            {
+              "sceneAsset": "assets/sentences/scene_reading_2.png",
+              "bubbles": [
+                { "text": "What is Mike doing?", "role": "question" },
+                { "text": "He’s sleeping.", "role": "answer" }
+              ]
+            }
+          ]
+        }
+      ],
+      "clozePages": [
+        {
+          "pageType": "sentence_cloze",
+          "instruction": { "text": "Look and Say", "actions": ["look", "say"] },
+          "scenes": [
+            {
+              "sceneAsset": "assets/sentences/scene_reading_cloze_1.png",
+              "bubbles": [
+                { "template": "What _____ _____ _____?", "answer": "What are you doing?" },
+                { "template": "I’m _______.", "answer": "I’m reading." }
+              ]
+            },
+            {
+              "sceneAsset": "assets/sentences/scene_reading_cloze_2.png",
+              "bubbles": [
+                { "template": "_____ _____ Anna _____?", "answer": "What is Anna doing?" },
+                { "template": "_______ _______.", "answer": "She’s reading." }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "reviewBook": {
+    "pageSize": { "width": "210mm", "height": "285mm" },
+    "pages": [
+      { "pageNo": 1, "pageType": "cover" },
+      { "pageNo": 2, "pageType": "copyright" },
+      { "pageNo": 3, "pageType": "introduction" },
+      { "pageNo": 4, "pageType": "contents" },
+      { "pageNo": 5, "pageType": "vocabulary_display", "module": "Vocabulary", "instruction": { "text": "Look, Listen, and Say", "actions": ["look", "listen", "say"] } },
+      { "pageNo": 6, "pageType": "vocabulary_match", "module": "Vocabulary", "instruction": { "text": "Listen and Match", "actions": ["listen", "match"] } },
+      { "pageNo": 7, "pageType": "phonics_intro", "module": "Phonics", "items": ["a_ant", "b_balloon"], "instruction": { "text": "Look, Listen, and Say", "actions": ["look", "listen", "say"] } },
+      { "pageNo": 8, "pageType": "phonics_intro", "module": "Phonics", "items": ["c_cup", "d_desk"], "instruction": { "text": "Look, Listen, and Say", "actions": ["look", "listen", "say"] } },
+      { "pageNo": 9, "pageType": "phonics_circle", "module": "Phonics", "instruction": { "text": "Look, Circle, and Say", "actions": ["look", "circle", "say"] } },
+      { "pageNo": 10, "pageType": "copying_page", "module": "Copying", "item": "a_ant" },
+      { "pageNo": 11, "pageType": "copying_page", "module": "Copying", "item": "b_balloon" },
+      { "pageNo": 12, "pageType": "copying_page", "module": "Copying", "item": "c_cup" },
+      { "pageNo": 13, "pageType": "copying_page", "module": "Copying", "item": "d_desk" },
+      { "pageNo": 14, "pageType": "hfw_page", "module": "HFW", "word": "am" },
+      { "pageNo": 15, "pageType": "hfw_page", "module": "HFW", "word": "read" },
+      { "pageNo": 16, "pageType": "sentence_dialogue", "module": "Sentences" },
+      { "pageNo": 17, "pageType": "sentence_cloze", "module": "Sentences" },
+      { "pageNo": 18, "pageType": "back_cover" }
+    ]
+  },
+  "assetSlots": {
+    "note": "Paths are placeholders. Replace them with extracted assets from PPT or manually prepared assets."
+  },
+  "validation": {
+    "needsReview": true,
+    "reviewNotes": [
+      "Sentence cloze answers should be confirmed manually against the source PDF/PPT visuals.",
+      "All asset paths are placeholder paths and must be matched to real exported PPT assets."
+    ]
+  }
+}

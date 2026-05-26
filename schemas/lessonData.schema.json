@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://review-book.local/schemas/lessonData.v2.schema.json",
+  "title": "Review Book lessonData Schema v2",
+  "type": "object",
+  "required": ["schemaVersion", "metadata", "bookStructure", "sections", "assets", "uncertainties"],
+  "properties": {
+    "schemaVersion": { "const": "review-book.lessonData.v2" },
+    "metadata": {
+      "type": "object",
+      "required": ["course", "level", "unit", "learningCycle", "theme", "sourceFiles", "generatedAt"],
+      "properties": {
+        "course": { "type": "string" },
+        "level": { "type": "string" },
+        "unit": { "type": ["integer", "string"] },
+        "learningCycle": { "type": ["integer", "string"] },
+        "theme": { "type": "string" },
+        "bookTitle": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "sourceFiles": { "type": "array", "items": { "type": "string" } },
+        "generatedAt": { "type": "string" },
+        "schemaVersion": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "bookStructure": {
+      "type": "object",
+      "required": ["pageSize", "pageOrder"],
+      "properties": {
+        "pageSize": {
+          "type": "object",
+          "required": ["width", "height"],
+          "properties": {
+            "width": { "type": "string" },
+            "height": { "type": "string" }
+          }
+        },
+        "pageOrder": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/pageRef" }
+        }
+      }
+    },
+    "sections": {
+      "type": "object",
+      "required": ["cover", "contents", "vocabulary", "phonics", "copying", "hfw", "sentences", "backCover"],
+      "properties": {
+        "cover": { "type": "object", "additionalProperties": true },
+        "contents": { "type": "object", "additionalProperties": true },
+        "vocabulary": { "$ref": "#/$defs/vocabularySection" },
+        "phonics": { "$ref": "#/$defs/phonicsSection" },
+        "copying": { "type": "object", "additionalProperties": true },
+        "hfw": { "$ref": "#/$defs/hfwSection" },
+        "sentences": { "$ref": "#/$defs/sentencesSection" },
+        "backCover": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "renderHints": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "uncertainties": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/uncertainty" }
+    }
+  },
+  "$defs": {
+    "instruction": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string" },
+        "actions": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "pageRef": {
+      "type": "object",
+      "required": ["pageNo", "pageType"],
+      "properties": {
+        "pageNo": { "type": "integer" },
+        "pageType": { "type": "string" },
+        "module": { "type": "string" },
+        "instruction": { "$ref": "#/$defs/instruction" },
+        "item": { "type": "string" },
+        "items": { "type": "array", "items": { "type": "string" } },
+        "word": { "type": "string" },
+        "sourcePage": { "type": "integer" },
+        "sourceSlide": { "type": "integer" }
+      },
+      "additionalProperties": true
+    },
+    "vocabularySection": {
+      "type": "object",
+      "required": ["moduleName", "words"],
+      "properties": {
+        "moduleName": { "type": "string" },
+        "instructionDisplay": { "type": "string" },
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "word"],
+            "properties": {
+              "id": { "type": "string" },
+              "word": { "type": "string" },
+              "image": { "type": "string" }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "phonicsSection": {
+      "type": "object",
+      "required": ["moduleName", "items"],
+      "properties": {
+        "moduleName": { "type": "string" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "letterUpper", "letterLower", "word"],
+            "properties": {
+              "id": { "type": "string" },
+              "letterUpper": { "type": "string" },
+              "letterLower": { "type": "string" },
+              "word": { "type": "string" },
+              "image": { "type": "string" }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "hfwSection": {
+      "type": "object",
+      "required": ["moduleName", "words"],
+      "properties": {
+        "moduleName": { "type": "string" },
+        "words": { "type": "array", "items": { "type": "object", "required": ["id", "word"], "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "sentencesSection": {
+      "type": "object",
+      "required": ["moduleName"],
+      "properties": {
+        "moduleName": { "type": "string" },
+        "dialoguePages": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "clozePages": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "uncertainty": {
+      "type": "object",
+      "required": ["id", "message", "severity"],
+      "properties": {
+        "id": { "type": "string" },
+        "message": { "type": "string" },
+        "severity": { "enum": ["info", "warning", "error"] },
+        "source": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

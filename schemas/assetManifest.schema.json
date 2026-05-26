@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://review-book.local/schemas/assetManifest.v1.schema.json",
+  "title": "Review Book Asset Manifest Schema v1",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "assets"],
+  "properties": {
+    "schemaVersion": { "const": "review-book.assetManifest.v1" },
+    "generatedAt": { "type": "string" },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "path", "usage", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "type": "string" },
+          "path": { "type": "string" },
+          "sourceFile": { "type": "string" },
+          "sourcePageOrSlide": { "type": ["string", "integer"] },
+          "sourceObject": { "type": "string" },
+          "usage": { "type": "string" },
+          "status": { "enum": ["extracted", "missing", "placeholder", "needs_manual"] }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "review-book-workflow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "pipeline": "node scripts/run_pipeline.js",
+    "pipeline:batch": "node scripts/run_batch.js",
+    "outline:extract": "python3 scripts/extract_course_outline.py",
+    "analyze:ppt": "node scripts/analyze_ppt.js",
+    "analyze:pdf": "node scripts/analyze_pdf.js",
+    "build:data": "node scripts/build_lessonData.js",
+    "validate": "node scripts/validate_lessonData.js",
+    "render": "node scripts/render_html.js",
+    "standards": "node scripts/write_standards_report.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

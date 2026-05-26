@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Review Book Pixel-Locked Template V4</title>
+<style>
+/*
+  Review Book Pixel-Locked Template V4
+  ------------------------------------------------------------
+  Purpose: pure reusable HTML shell. It does not embed font files or lesson images.
+  Put local assets in the recommended project folders and update lessonData JSON.
+
+  Canonical source PDF page size: 595.25 x 807.85 pt = 210mm x 285mm.
+*/
+
+@font-face {
+  font-family: "CenturyGothicStd";
+  src: url("assets/fonts/CenturyGothicStd.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "CenturyGothicStd";
+  src: url("assets/fonts/CenturyGothicStd-Italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: "CenturyGothicStd";
+  src: url("assets/fonts/CenturyGothicStd-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: "CenturyGothicStd";
+  src: url("assets/fonts/CenturyGothicStd-BoldItalic.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+}
+
+:root {
+  --page-w: 210mm;
+  --page-h: 285mm;
+  --font-main: "CenturyGothicStd", "Century Gothic", Arial, sans-serif;
+
+  --green: #00a766;
+  --green-dark: #009b5b;
+  --green-light: #cfeadf;
+  --blue: #22a9e8;
+  --blue-light: #cfeefb;
+  --copy: #f0aa18;
+  --copy-light: #f7e7bd;
+  --hfw: #e76a9e;
+  --hfw-light: #f6d4e4;
+  --sentences: #eb5757;
+  --sentences-light: #f6d8d8;
+  --ink: #111111;
+  --paper: #ffffff;
+  --soft-panel: #f2f8f1;
+  --line: #b9b9b9;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  background: #dfe3e6;
+  font-family: var(--font-main);
+  color: var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(18, 24, 30, .92);
+  color: #fff;
+  font-family: Inter, Arial, sans-serif;
+  box-shadow: 0 4px 18px rgba(0,0,0,.2);
+}
+.toolbar strong { font-size: 14px; }
+.toolbar button, .toolbar label {
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.toolbar input[type="file"] { display: none; }
+.toolbar .note { margin-left: auto; font-size: 12px; opacity: .75; }
+
+.book {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px 0 40px;
+}
+
+.page {
+  position: relative;
+  width: var(--page-w);
+  height: var(--page-h);
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 8px 30px rgba(0,0,0,.22);
+  flex: 0 0 auto;
+  break-after: page;
+  page-break-after: always;
+}
+
+.page:last-child { break-after: auto; page-break-after: auto; }
+.page.debug::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255,0,0,.15) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,0,0,.15) 1px, transparent 1px),
+    linear-gradient(to right, rgba(0,0,255,.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0,0,255,.1) 1px, transparent 1px);
+  background-size: 10mm 10mm, 10mm 10mm, 5mm 5mm, 5mm 5mm;
+}
+
+/* ---------- Shared page chrome ---------- */
+.stripes {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 14mm;
+  overflow: hidden;
+  pointer-events: none;
+}
+.stripes.top { top: 0; }
+.stripes.bottom { bottom: 0; transform: rotate(180deg); }
+.stripe {
+  position: absolute;
+  top: -8mm;
+  width: 6.2mm;
+  height: 30mm;
+  transform: skewX(-13deg);
+  opacity: .96;
+  filter: saturate(1.04);
+}
+.stripe.c1 { background: #23a9df; }
+.stripe.c2 { background: #f04d56; }
+.stripe.c3 { background: #f2e916; }
+.stripe.c4 { background: #f5a321; }
+.stripe.c5 { background: #ec77ae; }
+.stripe.c6 { background: #b9dfb4; }
+
+.section-header {
+  position: absolute;
+  top: 11.3mm;
+  left: 0;
+  height: 11.8mm;
+  display: flex;
+  align-items: center;
+  z-index: 5;
+}
+.section-header .unit-pill {
+  height: 11.8mm;
+  min-width: 51.8mm;
+  padding: 1.05mm 8.4mm 0 3.4mm;
+  border-radius: 0 6.6mm 6.6mm 0;
+  color: #fff;
+  font-size: 20.5pt;
+  line-height: 1;
+  letter-spacing: .9pt;
+  font-weight: 700;
+  font-style: italic;
+  white-space: nowrap;
+  text-shadow: 0 1.3px 0 rgba(0,0,0,.25);
+  box-shadow: inset 0 -1.2mm 0 rgba(255,255,255,.16), 1.3mm 0 0 rgba(0,0,0,.03);
+}
+.section-header .module-pill {
+  height: 8.9mm;
+  min-width: 48.4mm;
+  margin-left: -6.3mm;
+  margin-top: .25mm;
+  padding: 1.2mm 10.2mm 0 13.1mm;
+  border-radius: 0 6.2mm 6.2mm 0;
+  font-size: 18.2pt;
+  line-height: 1;
+  letter-spacing: .35pt;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.module-vocabulary .unit-pill { background: var(--green); }
+.module-vocabulary .module-pill { background: var(--green-light); color: #06a268; }
+.module-phonics .unit-pill { background: #14a8dd; }
+.module-phonics .module-pill { background: var(--blue-light); color: #139bd2; }
+.module-copying .unit-pill { background: var(--copy); }
+.module-copying .module-pill { background: var(--copy-light); color: #e3a20f; }
+.module-hfw .unit-pill { background: var(--hfw); }
+.module-hfw .module-pill { background: var(--hfw-light); color: #e36a9d; }
+.module-sentences .unit-pill { background: var(--sentences); }
+.module-sentences .module-pill { background: var(--sentences-light); color: #e25555; }
+
+.instruction-header {
+  position: absolute;
+  top: 29.4mm;
+  left: 10.1mm;
+  right: 7.5mm;
+  height: 11mm;
+  display: flex;
+  align-items: center;
+  gap: 1.7mm;
+  z-index: 6;
+}
+.instruction-arrow {
+  color: currentColor;
+  font-size: 15pt;
+  line-height: 1;
+  font-weight: 700;
+  transform: translateY(.25mm);
+}
+.instruction-text {
+  font-size: 17.2pt;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: .1pt;
+  color: #171717;
+  white-space: nowrap;
+  margin-right: 1.3mm;
+}
+.instruction-icons {
+  display: flex;
+  gap: 2.1mm;
+  align-items: center;
+}
+.action-icon {
+  width: 8.9mm;
+  height: 8.9mm;
+  border: .55mm solid var(--green);
+  border-radius: 50%;
+  background-color: #fff;
+  background-size: 72% 72%;
+  background-repeat: no-repeat;
+  background-position: center;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  font-size: 5.3mm;
+  line-height: 1;
+}
+.module-copying .action-icon { border-color: var(--copy); }
+.module-hfw .action-icon { border-color: var(--hfw); }
+.module-sentences .action-icon { border-color: var(--sentences); }
+.action-icon img { width: 75%; height: 75%; object-fit: contain; display: block; }
+
+.page-number {
+  position: absolute;
+  bottom: 8.4mm;
+  left: 0;
+  height: 8.7mm;
+  min-width: 11mm;
+  padding: 1.3mm 4mm 0 3.8mm;
+  border-radius: 0 5mm 5mm 0;
+  color: #fff;
+  font-size: 9.2pt;
+  font-weight: 700;
+  z-index: 7;
+  line-height: 1;
+}
+.module-vocabulary .page-number { background: var(--green); }
+.module-phonics .page-number { background: #14a8dd; }
+.module-copying .page-number { background: var(--copy); }
+.module-hfw .page-number { background: var(--hfw); }
+.module-sentences .page-number { background: var(--sentences); }
+
+.watermark {
+  position: absolute;
+  z-index: 15;
+  pointer-events: none;
+  color: rgba(80,80,80,.22);
+  font-size: 9pt;
+  letter-spacing: .3pt;
+  transform: rotate(-28deg);
+  white-space: nowrap;
+}
+.watermark.w1 { left: 30mm; top: 45mm; }
+.watermark.w2 { right: 24mm; bottom: 32mm; transform: rotate(-28deg); }
+
+.content-panel {
+  position: absolute;
+  left: 11.4mm;
+  right: 11.4mm;
+  top: 42.2mm;
+  bottom: 21mm;
+  border-radius: 6mm;
+  overflow: hidden;
+  background: #eef8e7;
+}
+.asset-slot {
+  position: absolute;
+  background-color: #eef3ee;
+  background-size: cover;
+  background-position: center;
+  border: 1px dashed rgba(0,0,0,.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(0,0,0,.32);
+  font-size: 7.5pt;
+  text-align: center;
+  padding: 2mm;
+  overflow: hidden;
+}
+.asset-slot.has-asset { border: 0; color: transparent; }
+
+/* ---------- Cover / intro / contents ---------- */
+.cover-green, .back-green, .copyright-page {
+  background:
+    radial-gradient(circle at 18% 14%, rgba(116,188,63,.22) 0 19mm, transparent 20mm),
+    radial-gradient(circle at 80% 3%, rgba(116,188,63,.22) 0 20mm, transparent 21mm),
+    linear-gradient(180deg, #61bf3d 0%, #9bd233 100%);
+}
+.cover-art {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58mm;
+  height: 151mm;
+  background-size: cover;
+  background-position: center;
+  border-top: .1mm solid rgba(0,0,0,.04);
+  border-bottom: .1mm solid rgba(0,0,0,.04);
+}
+.cover-title {
+  position: absolute;
+  top: 10mm;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: #ffe45c;
+  font-weight: 700;
+  font-size: 34pt;
+  line-height: .95;
+  text-shadow: 0 2px 0 #b3311e, 2px 3px 0 rgba(0,0,0,.25);
+}
+.cover-title small { display: block; font-size: 14pt; color: #fff; text-shadow: none; margin-top: 5mm; letter-spacing: 2pt; }
+.name-box {
+  position: absolute;
+  left: 65mm;
+  bottom: 23mm;
+  width: 78mm;
+  height: 15mm;
+  border-radius: 7.5mm;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  padding-left: 12mm;
+  color: #58a733;
+  font-size: 14pt;
+  font-weight: 700;
+}
+.name-line { flex: 1; border-bottom: .45mm solid #58a733; margin: 3mm 8mm 0 3mm; height: 1px; }
+.copyright-text {
+  position: absolute;
+  left: 25mm;
+  right: 18mm;
+  bottom: 54mm;
+  color: #fff;
+  font-size: 6.4pt;
+  line-height: 1.35;
+  font-family: Arial, sans-serif;
+}
+.intro-card {
+  position: absolute;
+  top: 16mm;
+  left: 14mm;
+  right: 14mm;
+  bottom: 18mm;
+  border-radius: 8mm;
+  background: #edfadf;
+  padding: 10mm 12mm;
+  overflow: hidden;
+}
+.intro-title { text-align:center; font-weight:700; color:#f1b620; font-size:21pt; letter-spacing:1pt; text-shadow:1px 1px 0 #a2dbf2; }
+.intro-text { margin-top: 6mm; font-size: 7.3pt; line-height: 1.32; font-family: Arial, sans-serif; }
+.icon-grid { display:grid; grid-template-columns: repeat(6, 1fr); gap: 5mm 6mm; margin-top: 10mm; }
+.icon-item { display:grid; justify-items:center; gap:1.1mm; font-size:5.5pt; font-family:Arial, sans-serif; }
+.icon-item .action-icon { width:10.5mm;height:10.5mm; }
+.contents-card {
+  position: absolute;
+  top: 39mm;
+  left: 27mm;
+  right: 27mm;
+  bottom: 54mm;
+  background:#fff;
+  border-radius:4mm;
+  padding: 7mm 12mm;
+}
+.contents-title {
+  position:absolute;
+  left: 23mm;
+  right: 23mm;
+  top: 22mm;
+  height: 10mm;
+  background: #efa321;
+  color:#fff;
+  border-radius:5mm;
+  font-size:14pt;
+  font-weight:700;
+  display:grid;
+  place-items:center;
+  letter-spacing: .8pt;
+}
+.toc-row { display:grid; grid-template-columns: 1fr auto; align-items:end; gap:3mm; margin: 5.7mm 0; color:#0b7f42; font-weight:700; font-size:11.4pt; }
+.toc-row .dots { border-bottom: .45mm dotted #91c695; height: 1.2mm; }
+.toc-part { display:inline-block; color:#fff; border-radius: 5mm; padding: 1.1mm 10mm 1.25mm; font-size:11.2pt; margin-left: 42mm; margin-bottom: -2mm; }
+.back-title { position:absolute; left:0; right:0; top:104mm; text-align:center; color:#fff; font-size:25pt; font-weight:700; line-height:1.45; }
+.back-title small { display:block; font-size:9.5pt; }
+.back-url { position:absolute; left:0; right:0; bottom:32mm; text-align:center; color:#fff; font-size:7pt; }
+
+/* ---------- Vocabulary ---------- */
+.vocab-scene { inset: 0; border: 0; }
+.word-card {
+  position: absolute;
+  width: 68mm;
+  height: 45mm;
+  border-radius: 4.2mm;
+  background: rgba(255,230,172,.82);
+  border: .8mm solid #fff;
+  overflow: hidden;
+  box-shadow: 0 1mm 2mm rgba(0,0,0,.06);
+}
+.word-card .label {
+  position: absolute;
+  top: 1.8mm;
+  left: 2.2mm;
+  right: 2.2mm;
+  height: 13.5mm;
+  border-radius: 2.8mm;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 19pt;
+  font-weight: 700;
+  line-height: .9;
+}
+.word-card .item-image {
+  position: absolute;
+  left: 3mm;
+  right: 3mm;
+  bottom: 2mm;
+  top: 16.5mm;
+  border: 0;
+  background-color: transparent;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+}
+.vocab-practice-word {
+  position: absolute;
+  height: 13mm;
+  min-width: 38mm;
+  padding: 2.6mm 7mm 0;
+  border-radius: 2.2mm;
+  background: #fff;
+  border: .45mm dashed #1f1f1f;
+  font-size: 13.5pt;
+  font-weight: 700;
+  text-align: center;
+}
+.vocab-blank {
+  position:absolute;
+  width:45mm;
+  height:10mm;
+  border-radius:2.2mm;
+  background:#fff;
+  border: .45mm dashed #b8c783;
+}
+.match-row { position: absolute; left: 10mm; right: 10mm; height: 31mm; display:grid; grid-template-columns:42mm 1fr 52mm; align-items:center; }
+.match-row .match-img { position:relative; width:41mm; height:24mm; border-radius:1mm; overflow:hidden; }
+.match-row .match-word { justify-self:end; width:50mm; height:10mm; border-radius:.5mm; background:#fff; display:grid; place-items:center; font-size:14pt; font-weight:700; }
+
+/* ---------- Phonics ---------- */
+.phonics-block {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc((100% - 4mm) / 2);
+  background: #8bdc31;
+  border-radius: 4mm;
+  overflow: hidden;
+}
+.phonics-block.top { top: 0; }
+.phonics-block.bottom { bottom: 0; }
+.letter-tile {
+  position:absolute;
+  left: 15mm;
+  top: 28mm;
+  width: 48mm;
+  height: 38mm;
+  border-radius: 3mm;
+  background:#fff;
+  display:grid;
+  place-items:center;
+  font-size:34pt;
+  font-weight:700;
+  box-shadow: inset 0 0 0 .3mm rgba(0,0,0,.1);
+}
+.phonics-img { position:absolute; right: 30mm; top: 17mm; width:65mm; height:49mm; border:0; background-color:transparent; background-size:contain; background-repeat:no-repeat; background-position:center; }
+.phonics-word { position:absolute; right: 33mm; bottom: 16mm; min-width: 48mm; height: 9mm; background:#fff; display:grid; place-items:center; font-size:14.5pt; font-weight:700; }
+.red-initial { color:#e85b61; }
+.circle-page-item { position:absolute; width:70mm; height:55mm; }
+.circle-img { left:0; top:0; width:100%; height:34mm; border:0; background-color:transparent; background-size:contain; background-repeat:no-repeat; background-position:center; }
+.circle-options { position:absolute; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(4, 1fr); gap:8mm; }
+.circle-option { height:13mm; border-radius:2mm; background:#fff; display:grid; place-items:center; color:#e55c62; font-size:20pt; font-weight:700; box-shadow:0 .2mm 1mm rgba(0,0,0,.16); }
+
+/* ---------- Copying / handwriting ---------- */
+.copy-panel {
+  position: absolute;
+  left: 11.4mm;
+  right: 11.4mm;
+  top: 42.2mm;
+  bottom: 21mm;
+  border-radius: 6mm;
+  background: #fff;
+  box-shadow: inset 0 0 0 .2mm rgba(0,0,0,.04);
+  overflow: hidden;
+}
+.copy-model-card {
+  position:absolute;
+  left: 20mm;
+  right: 17mm;
+  top: 17mm;
+  height: 83mm;
+  border-radius: 4mm;
+  background: #d9d9d9;
+  box-shadow: inset 0 0 0 .4mm rgba(255,255,255,.55);
+}
+.copy-model-card::before {
+  content:"";
+  position:absolute;
+  inset: 3mm;
+  border-radius: 3mm;
+  border: .45mm dashed rgba(255,255,255,.9);
+}
+.ring { position:absolute; left: 7mm; width:8mm; height:1.4mm; background:#50b878; border-radius:1mm; }
+.ring::after { content:""; position:absolute; right:-3.1mm; top:-1.5mm; width:4.4mm; height:4.4mm; background:#eaf8ee; border-radius:50%; box-shadow:0 0 0 .2mm #fff; }
+.ring.r1 { top:31mm; } .ring.r2 { top:41mm; } .ring.r3 { top:82mm; } .ring.r4 { top:92mm; }
+.copy-letter-box {
+  position:absolute;
+  left: 10mm;
+  top: 8mm;
+  width: 78mm;
+  height: 61mm;
+  border-radius: 4mm;
+  background:#fff;
+  display:grid;
+  place-items:center;
+  font-size:58pt;
+  font-weight:700;
+  line-height:1;
+}
+.copy-object { position:absolute; right: 15mm; top:14mm; width:61mm; height:44mm; border:0; background-color:transparent; background-size:contain; background-repeat:no-repeat; background-position:center; }
+.copy-word { position:absolute; right:10mm; bottom:11mm; width:69mm; text-align:center; font-size:19pt; font-weight:700; }
+.copy-word .initial { color: var(--letter-color, #ef5350); }
+.handwriting-area {
+  position:absolute;
+  left: 26mm;
+  right: 18mm;
+  top: 112mm;
+  bottom: 18mm;
+}
+.hw-block { position:absolute; left:0; right:0; height:62mm; }
+.hw-block.upper { top:0; }
+.hw-block.lower { top:78mm; }
+.hw-lines { position:absolute; left:0; right:0; top:3mm; height:46mm; }
+.hw-line { position:absolute; left:0; right:0; height:0; border-top: .36mm solid #a9a9a9; }
+.hw-line.dashed { border-top-style: dashed; opacity:.82; }
+.hw-line.l1 { top:0; } .hw-line.l2 { top:13.2mm; } .hw-line.l3 { top:26.4mm; } .hw-line.l4 { top:39.6mm; }
+.stroke-slot { position:absolute; left: 6mm; top: -1mm; width: 28mm; height: 42mm; border:0; background-color:transparent; background-size:contain; background-repeat:no-repeat; background-position:left center; color:#000; font-size:43pt; font-weight:400; justify-content:flex-start; }
+.stroke-slot.lower-stroke { top: 11mm; width:22mm; height:32mm; font-size:34pt; }
+.stroke-fallback { position:absolute; left:6mm; top:7mm; font-size:44pt; line-height:1; font-family: var(--font-main); }
+.stroke-fallback.lower { top:17mm; font-size:34pt; }
+
+/* ---------- HFW ---------- */
+.hfw-panel {
+  position:absolute;
+  left: 11.4mm;
+  right: 11.4mm;
+  top: 42.2mm;
+  bottom: 80mm;
+  border-radius:4mm;
+  background:#edf6ed;
+  overflow:hidden;
+}
+.hfw-line-text { position:absolute; font-size:19pt; font-weight:700; line-height:1.25; }
+.hfw-target { color:#e04b55; }
+.hfw-copy-word { position:absolute; left:18mm; bottom:38mm; font-size:39pt; line-height:1; font-weight:400; letter-spacing:1.5pt; }
+.hfw-character { position:absolute; border:0; background-color:transparent; background-size:contain; background-repeat:no-repeat; background-position:center bottom; }
+
+/* ---------- Sentences ---------- */
+.scene-stack { position:absolute; left:0; right:0; top:0; bottom:0; display:grid; gap:4mm; }
+.scene-card { position:relative; border-radius:1.5mm; overflow:hidden; background:#e9f2e8; }
+.scene-card .scene-bg { inset:0; border:0; background-color:#e9f2e8; }
+.speech {
+  position:absolute;
+  min-width: 31mm;
+  min-height: 7.2mm;
+  padding: 1.6mm 3mm 0;
+  background:#fff;
+  border-radius:1.2mm;
+  color:#151515;
+  font-size:8.4pt;
+  font-weight:700;
+  line-height:1.18;
+  box-shadow:0 .3mm .7mm rgba(0,0,0,.1);
+  text-align:center;
+}
+.speech.left-tail::after, .speech.right-tail::after {
+  content:""; position:absolute; bottom:-2.6mm; width:0; height:0; border-top:3mm solid #fff; border-left:2.2mm solid transparent; border-right:2.2mm solid transparent;
+}
+.speech.left-tail::after { left:6mm; transform:rotate(18deg); }
+.speech.right-tail::after { right:6mm; transform:rotate(-18deg); }
+.cloze-line { display:inline-block; min-width: 17mm; border-bottom:.45mm solid #111; transform:translateY(-.6mm); }
+
+/* ---------- Utility ---------- */
+.hidden { display:none !important; }
+.module-title-only { position:absolute; inset:0; display:grid; place-items:center; font-size:22pt; color:#999; }
+
+@media print {
+  @page { size: 210mm 285mm; margin: 0; }
+  html, body { width: 210mm; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  .toolbar { display: none !important; }
+  .book { display:block; padding:0 !important; margin:0 !important; gap:0 !important; }
+  .page {
+    width: 210mm !important;
+    height: 285mm !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    page-break-after: always;
+    break-after: page;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+}
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <strong>Review Book V4 Pixel-Locked Template</strong>
+    <button type="button" onclick="window.print()">Print / Save PDF</button>
+    <label>Import lesson JSON<input id="jsonFile" type="file" accept="application/json" /></label>
+    <button type="button" onclick="toggleGuides()">Toggle 5mm/10mm guides</button>
+    <span class="note">Template shell only: fonts/images are loaded from local project folders.</span>
+  </div>
+  <main id="book" class="book"></main>
+
+<script>
+/*
+  Only edit or replace lessonData. Do not modify CSS for each lesson.
+  This shell intentionally contains placeholder data and asset paths.
+*/
+const lessonData = {
+  product: "VIPKID Major Course",
+  unit: 13,
+  learningCycle: 2,
+  title: "People at School",
+  coverSubtitle: "UNIT 13 LEARNING CYCLE 2",
+  website: "www.vipkid.com.cn",
+  copyrightText: "This book is copyrighted by Beijing Da Mi Technology Co., Ltd. Any company, entity, or person shall not copy, transmit, or distribute this book without permission from the author. All rights, including the right to make any derivative works, are reserved.",
+  assets: {
+    coverScene: "assets/lessons/U13-LC2/cover.png",
+    backCoverCharacters: "assets/lessons/U13-LC2/back-cover-characters.png",
+    icons: {
+      look: "assets/icons/look.png",
+      listen: "assets/icons/listen.png",
+      say: "assets/icons/say.png",
+      circle: "assets/icons/circle.png",
+      cut: "assets/icons/cut.png",
+      paste: "assets/icons/paste.png",
+      copy: "assets/icons/copy.png",
+      match: "assets/icons/match.png",
+      actOut: "assets/icons/act-out.png",
+      read: "assets/icons/read.png"
+    }
+  },
+  contents: [
+    { part: "Part 1", label: "Vocabulary", page: 1, module: "vocabulary" },
+    { part: "Part 2", label: "Phonics", page: 3, module: "phonics" },
+    { part: "Part 3", label: "Copying", page: 6, module: "copying" },
+    { part: "Part 4", label: "HFW", page: 10, module: "hfw" },
+    { part: "Part 5", label: "Sentences", page: 12, module: "sentences" }
+  ],
+  vocabulary: {
+    module: "Vocabulary",
+    pages: [
+      {
+        page: 1,
+        type: "display",
+        instruction: "Look, Listen, and Say",
+        verbs: ["look", "listen", "say"],
+        scene: "assets/lessons/U13-LC2/vocab-scene.png",
+        cards: [
+          { word: "teacher", asset: "assets/lessons/U13-LC2/vocab-teacher.png", x: 3, y: 3, w: 68, h: 45 },
+          { word: "student", asset: "assets/lessons/U13-LC2/vocab-student.png", x: 116, y: 3, w: 68, h: 45 },
+          { word: "girl", asset: "assets/lessons/U13-LC2/vocab-girl.png", x: 3, y: 52, w: 68, h: 45 },
+          { word: "boy", asset: "assets/lessons/U13-LC2/vocab-boy.png", x: 116, y: 52, w: 68, h: 45 },
+          { word: "friend", asset: "assets/lessons/U13-LC2/vocab-friend.png", x: 62, y: 100, w: 68, h: 45 }
+        ]
+      },
+      {
+        page: 2,
+        type: "cutPaste",
+        instruction: "Cut, Paste, and Say",
+        verbs: ["cut", "paste", "say"],
+        scene: "assets/lessons/U13-LC2/vocab-practice-scene.png",
+        blanks: [
+          { x: 20, y: 18 }, { x: 86, y: 24 }, { x: 142, y: 43 }, { x: 32, y: 135 }, { x: 134, y: 134 }
+        ],
+        words: ["girl", "boy", "friend", "teacher", "student"]
+      }
+    ]
+  },
+  phonics: {
+    module: "Phonics",
+    pages: [
+      {
+        page: 3,
+        type: "intro2",
+        instruction: "Look, Listen, and Say",
+        verbs: ["look", "listen", "say"],
+        items: [
+          { letter: "Ee", word: "elephant", asset: "assets/lessons/U13-LC2/phonics-elephant.png" },
+          { letter: "Ff", word: "flower", asset: "assets/lessons/U13-LC2/phonics-flower.png" }
+        ]
+      },
+      {
+        page: 4,
+        type: "intro2",
+        instruction: "Look, Listen, and Say",
+        verbs: ["look", "listen", "say"],
+        items: [
+          { letter: "Gg", word: "glass", asset: "assets/lessons/U13-LC2/phonics-glass.png" },
+          { letter: "Hh", word: "hat", asset: "assets/lessons/U13-LC2/phonics-hat.png" }
+        ]
+      },
+      {
+        page: 5,
+        type: "circle",
+        instruction: "Look, Circle, and Say",
+        verbs: ["look", "circle", "say"],
+        items: [
+          { asset: "assets/lessons/U13-LC2/phonics-elephant.png", options: ["g", "e", "h", "f"], x: 18, y: 16 },
+          { asset: "assets/lessons/U13-LC2/phonics-flower.png", options: ["e", "g", "f", "h"], x: 112, y: 16 },
+          { asset: "assets/lessons/U13-LC2/phonics-glass.png", options: ["e", "g", "f", "h"], x: 18, y: 104 },
+          { asset: "assets/lessons/U13-LC2/phonics-hat.png", options: ["e", "g", "f", "h"], x: 112, y: 104 }
+        ]
+      }
+    ]
+  },
+  copying: {
+    module: "Copying",
+    pages: [
+      { page: 6, instruction: "Look, Copy, and Say", verbs: ["look", "copy", "say"], letter: "Ee", upper: "E", lower: "e", word: "elephant", initial: "e", color: "#ef0000", asset: "assets/lessons/U13-LC2/phonics-elephant.png", strokeUpper: "assets/lessons/U13-LC2/handwriting-E.svg", strokeLower: "assets/lessons/U13-LC2/handwriting-e.svg" },
+      { page: 7, instruction: "Look, Copy, and Say", verbs: ["look", "copy", "say"], letter: "Ff", upper: "F", lower: "f", word: "flower", initial: "f", color: "#a66ce7", asset: "assets/lessons/U13-LC2/phonics-flower.png", strokeUpper: "assets/lessons/U13-LC2/handwriting-F.svg", strokeLower: "assets/lessons/U13-LC2/handwriting-f.svg" },
+      { page: 8, instruction: "Look, Copy, and Say", verbs: ["look", "copy", "say"], letter: "Gg", upper: "G", lower: "g", word: "glass", initial: "g", color: "#25e223", asset: "assets/lessons/U13-LC2/phonics-glass.png", strokeUpper: "assets/lessons/U13-LC2/handwriting-G.svg", strokeLower: "assets/lessons/U13-LC2/handwriting-g.svg" },
+      { page: 9, instruction: "Look, Copy, and Say", verbs: ["look", "copy", "say"], letter: "Hh", upper: "H", lower: "h", word: "hat", initial: "h", color: "#20c6d7", asset: "assets/lessons/U13-LC2/phonics-hat.png", strokeUpper: "assets/lessons/U13-LC2/handwriting-H.svg", strokeLower: "assets/lessons/U13-LC2/handwriting-h.svg" }
+    ]
+  },
+  hfw: {
+    module: "HFW",
+    pages: [
+      {
+        page: 10,
+        instruction: "Look, Copy, and Say",
+        verbs: ["look", "copy", "say"],
+        target: "who",
+        lines: [
+          { text: "Who is she?", x: 52, y: 20 },
+          { text: "She is our\nteacher.", x: 52, y: 76 }
+        ],
+        characters: [
+          { asset: "assets/lessons/U13-LC2/boy-speaking.png", x: 17, y: 12, w: 24, h: 43 },
+          { asset: "assets/lessons/U13-LC2/teacher-back.png", x: 132, y: 10, w: 32, h: 51 },
+          { asset: "assets/lessons/U13-LC2/boy-speaking.png", x: 17, y: 70, w: 24, h: 43 },
+          { asset: "assets/lessons/U13-LC2/teacher-front.png", x: 132, y: 68, w: 32, h: 51 }
+        ]
+      },
+      {
+        page: 11,
+        instruction: "Look, Copy, and Say",
+        verbs: ["look", "copy", "say"],
+        target: "there",
+        lines: [
+          { text: "How many students\nare there?", x: 23, y: 55 },
+          { text: "There are three.", x: 23, y: 113 }
+        ],
+        characters: []
+      }
+    ]
+  },
+  sentences: {
+    module: "Sentences",
+    pages: [
+      {
+        page: 12,
+        type: "dialogue",
+        instruction: "Look, Listen, and Act Out",
+        verbs: ["look", "listen", "actOut"],
+        scenes: [
+          { asset: "assets/lessons/U13-LC2/sentence-scene-01.png", bubbles: [
+            { text: "Who is she?", x: 64, y: 17, tail: "left" },
+            { text: "She is our teacher.", x: 126, y: 17, tail: "right" }
+          ]},
+          { asset: "assets/lessons/U13-LC2/sentence-scene-02.png", bubbles: [
+            { text: "What do you do?", x: 111, y: 15, tail: "right" },
+            { text: "I listen to my teacher.", x: 7, y: 38, tail: "left" }
+          ]}
+        ]
+      },
+      {
+        page: 13,
+        type: "dialogue",
+        instruction: "Look, Listen, and Act Out",
+        verbs: ["look", "listen", "actOut"],
+        scenes: [
+          { asset: "assets/lessons/U13-LC2/sentence-scene-03.png", bubbles: [
+            { text: "Who is your friend?", x: 7, y: 49, tail: "left" },
+            { text: "My friend is Mike.", x: 119, y: 67, tail: "right" }
+          ]},
+          { asset: "assets/lessons/U13-LC2/sentence-scene-04.png", bubbles: [
+            { text: "Is he a student?", x: 6, y: 50, tail: "left" },
+            { text: "Yes.", x: 134, y: 55, tail: "right" }
+          ]}
+        ]
+      },
+      {
+        page: 14,
+        type: "cloze",
+        instruction: "Look and Say",
+        verbs: ["look", "say"],
+        scenes: [
+          { asset: "assets/lessons/U13-LC2/sentence-cloze-01.png", bubbles: [
+            { html: "<span class='cloze-line'></span> is <span class='cloze-line'></span>?", x: 4, y: 8, tail: "left" },
+            { html: "<span class='cloze-line'></span> is our <span class='cloze-line'></span>.", x: 109, y: 8, tail: "right" }
+          ]},
+          { asset: "assets/lessons/U13-LC2/sentence-cloze-02.png", bubbles: [
+            { html: "<span class='cloze-line'></span> is your <span class='cloze-line'></span>?", x: 10, y: 26, tail: "left" },
+            { html: "My friend <span class='cloze-line'></span> <span class='cloze-line'></span>.", x: 97, y: 88, tail: "right" }
+          ]}
+        ]
+      }
+    ]
+  }
+};
+
+const actionFallback = {
+  look: "◉", listen: "◔", say: "●", circle: "○", cut: "✂", paste: "▣", copy: "✎", match: "↔", actOut: "☻", read: "▤"
+};
+
+function assetStyle(path) {
+  return path ? `background-image:url('${path.replace(/'/g, "%27")}')` : "";
+}
+function assetClass(path) { return path ? "asset-slot has-asset" : "asset-slot"; }
+function cap(s) { return String(s || "").replace(/\b\w/g, c => c.toUpperCase()); }
+function moduleClass(module) { return `module-${String(module || "").toLowerCase()}`; }
+function createEl(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+
+function renderStripes() {
+  let items = [];
+  const colors = ["c1","c2","c3","c4","c5","c6"];
+  let x = -12;
+  for (let i=0; i<22; i++) {
+    items.push(`<i class="stripe ${colors[i % colors.length]}" style="left:${x}mm"></i>`);
+    x += (i % 2 === 0) ? 16 : 18;
+  }
+  return `<div class="stripes top">${items.join("")}</div><div class="stripes bottom">${items.join("")}</div>`;
+}
+
+function renderHeader(data, module) {
+  return `<div class="section-header ${moduleClass(module)}"><div class="unit-pill">Unit ${data.unit} LC ${data.learningCycle}</div><div class="module-pill">${cap(module)}</div></div>`;
+}
+
+function renderInstruction(instruction, verbs, module, data) {
+  const icons = (verbs || []).map(v => {
+    const path = data.assets?.icons?.[v] || "";
+    return `<span class="action-icon" title="${v}">${path ? `<img src="${path}" alt="${v}">` : actionFallback[v] || "•"}</span>`;
+  }).join("");
+  return `<div class="instruction-header ${moduleClass(module)}" style="color:${instructionColor(module)}"><span class="instruction-arrow">»</span><span class="instruction-text">${instruction}</span><span class="instruction-icons">${icons}</span></div>`;
+}
+function instructionColor(module) {
+  return { vocabulary: "var(--green)", phonics: "#14a8dd", copying: "var(--copy)", hfw: "var(--hfw)", sentences: "var(--sentences)" }[module] || "var(--green)";
+}
+
+function basePage(module, pageNo, content, instruction, verbs, data) {
+  return createEl(`<section class="page ${moduleClass(module)}">
+    ${renderStripes()}
+    ${renderHeader(data, module)}
+    ${renderInstruction(instruction, verbs, module, data)}
+    <div class="watermark w1">VIPKID 学习资料，仅供学员学习使用<br>VIPKID Review Book, For students use only</div>
+    <div class="watermark w2">VIPKID 学习资料，仅供学员学习使用<br>VIPKID Review Book, For students use only</div>
+    ${content}
+    <div class="page-number">${pageNo}</div>
+  </section>`);
+}
+
+function renderCover(data) {
+  return createEl(`<section class="page cover-green">
+    <div class="cover-title">My Review<br>Book<small>${data.coverSubtitle}</small></div>
+    <div class="${assetClass(data.assets.coverScene)} cover-art" style="${assetStyle(data.assets.coverScene)}">cover scene asset</div>
+    <div class="name-box">Name:<span class="name-line"></span></div>
+  </section>`);
+}
+
+function renderCopyright(data) {
+  return createEl(`<section class="page copyright-page">
+    <div class="copyright-text">${data.copyrightText}<br><br>本书版权归北京大米科技有限公司所有。未经许可，任何单位或个人不得复制、传播或发行本书。</div>
+  </section>`);
+}
+
+function renderIntro(data) {
+  const actions = ["look","say","circle","cut","paste","copy","listen","match","actOut","draw","read"];
+  const grid = actions.map(a => `<div class="icon-item"><span class="action-icon">${actionFallback[a] || "•"}</span><b>${a === "actOut" ? "Act out" : cap(a)}</b></div>`).join("");
+  return createEl(`<section class="page">
+    <div class="intro-card">
+      <div class="intro-title">Introduction 说明</div>
+      <div class="intro-text">
+        The purpose of this review book is to provide students with an opportunity to review key content after class and enhance their learning outcomes. This book helps students build listening, speaking, reading, and pre-writing skills with material that is logically designed and clearly presented.<br><br>
+        Level 1 contains 12 units with two learning cycles per unit. Each booklet follows a stable module order, so future lessons should only update content data and lesson assets.
+      </div>
+      <div class="icon-grid">${grid}</div>
+    </div>
+  </section>`);
+}
+
+function renderContents(data) {
+  const colorMap = { vocabulary: "#0aaa67", phonics: "#30b7e9", copying: "#f4ad1c", hfw: "#ec6aa3", sentences: "#ee5d5a" };
+  const rows = data.contents.map((r, i) => `<div class="toc-part" style="background:${colorMap[r.module]}">${r.part}</div><div class="toc-row"><span>${r.label}</span><span class="dots"></span><span>${r.page}</span></div>`).join("");
+  return createEl(`<section class="page cover-green">
+    <div class="contents-title">Unit ${data.unit} LC ${data.learningCycle} ${data.title}</div>
+    <div class="contents-card">${rows}</div>
+  </section>`);
+}
+
+function renderVocabPage(p, data) {
+  let inner = `<div class="content-panel"><div class="${assetClass(p.scene)} vocab-scene" style="${assetStyle(p.scene)}">vocabulary scene asset</div>`;
+  if (p.type === "display") {
+    inner += (p.cards || []).map(c => `<div class="word-card" style="left:${c.x}mm;top:${c.y}mm;width:${c.w}mm;height:${c.h}mm"><div class="label">${c.word}</div><div class="${assetClass(c.asset)} item-image" style="${assetStyle(c.asset)}">${c.word} asset</div></div>`).join("");
+  } else {
+    inner += (p.blanks || []).map(b => `<div class="vocab-blank" style="left:${b.x}mm;top:${b.y}mm"></div>`).join("");
+    const words = p.words || [];
+    const startX = words.length > 3 ? 11 : 28;
+    inner += words.map((w,i) => `<div class="vocab-practice-word" style="left:${startX + (i%3)*56}mm;top:${i<3 ? 188 : 203}mm">${w}</div>`).join("");
+  }
+  inner += `</div>`;
+  return basePage("vocabulary", p.page, inner, p.instruction, p.verbs, data);
+}
+
+function renderPhonicsPage(p, data) {
+  let inner = `<div class="content-panel">`;
+  if (p.type === "intro2") {
+    inner += (p.items || []).slice(0,2).map((item, idx) => `<div class="phonics-block ${idx === 0 ? "top" : "bottom"}">
+      <div class="letter-tile">${item.letter}</div>
+      <div class="${assetClass(item.asset)} phonics-img" style="${assetStyle(item.asset)}">${item.word} asset</div>
+      <div class="phonics-word">${highlightInitial(item.word)}</div>
+    </div>`).join("");
+  } else {
+    inner += (p.items || []).map(item => `<div class="circle-page-item" style="left:${item.x}mm;top:${item.y}mm">
+      <div class="${assetClass(item.asset)} circle-img" style="${assetStyle(item.asset)}">phonics asset</div>
+      <div class="circle-options">${item.options.map(o => `<div class="circle-option">${o}</div>`).join("")}</div>
+    </div>`).join("");
+  }
+  inner += `</div>`;
+  return basePage("phonics", p.page, inner, p.instruction, p.verbs, data);
+}
+function highlightInitial(word) { return `<span class="red-initial">${word.slice(0,1)}</span>${word.slice(1)}`; }
+
+function renderCopyingPage(p, data) {
+  const wordHtml = p.word.replace(new RegExp(`^${p.initial}`, "i"), `<span class="initial">${p.initial}</span>`);
+  const inner = `<div class="copy-panel" style="--letter-color:${p.color}">
+    <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="ring r4"></span>
+    <div class="copy-model-card">
+      <div class="copy-letter-box" style="color:${p.color}">${p.letter}</div>
+      <div class="${assetClass(p.asset)} copy-object" style="${assetStyle(p.asset)}">object asset</div>
+      <div class="copy-word">${wordHtml}</div>
+    </div>
+    <div class="handwriting-area">
+      ${renderHandwritingBlock("upper", p.upper, p.strokeUpper)}
+      ${renderHandwritingBlock("lower", p.lower, p.strokeLower)}
+    </div>
+  </div>`;
+  return basePage("copying", p.page, inner, p.instruction, p.verbs, data);
+}
+function renderHandwritingBlock(kind, letter, strokeAsset) {
+  return `<div class="hw-block ${kind}">
+    <div class="hw-lines"><i class="hw-line l1 dashed"></i><i class="hw-line l2 dashed"></i><i class="hw-line l3"></i><i class="hw-line l4 dashed"></i></div>
+    <div class="${assetClass(strokeAsset)} stroke-slot ${kind === "lower" ? "lower-stroke" : ""}" style="${assetStyle(strokeAsset)}">${letter}</div>
+  </div>`;
+}
+
+function renderHfwPage(p, data) {
+  const lines = (p.lines || []).map(l => `<div class="hfw-line-text" style="left:${l.x}mm;top:${l.y}mm">${highlightTarget(l.text, p.target)}</div>`).join("");
+  const chars = (p.characters || []).map(c => `<div class="${assetClass(c.asset)} hfw-character" style="left:${c.x}mm;top:${c.y}mm;width:${c.w}mm;height:${c.h}mm;${assetStyle(c.asset)}">character asset</div>`).join("");
+  const inner = `<div class="hfw-panel">${lines}${chars}</div><div class="hfw-copy-word">${p.target}</div>`;
+  return basePage("hfw", p.page, inner, p.instruction, p.verbs, data);
+}
+function highlightTarget(text, target) {
+  const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return text.replace(/\n/g,"<br>").replace(new RegExp(`\\b(${escaped})\\b`, "ig"), `<span class="hfw-target">$1</span>`);
+}
+
+function renderSentencesPage(p, data) {
+  const scenes = (p.scenes || []).map(scene => `<div class="scene-card">
+    <div class="${assetClass(scene.asset)} scene-bg" style="${assetStyle(scene.asset)}">scene asset</div>
+    ${(scene.bubbles || []).map(b => `<div class="speech ${b.tail === "left" ? "left-tail" : b.tail === "right" ? "right-tail" : ""}" style="left:${b.x}mm;top:${b.y}mm">${b.html || b.text}</div>`).join("")}
+  </div>`).join("");
+  const inner = `<div class="content-panel"><div class="scene-stack" style="grid-template-rows:${(p.scenes || []).map(()=>"1fr").join(" ")}">${scenes}</div></div>`;
+  return basePage("sentences", p.page, inner, p.instruction, p.verbs, data);
+}
+
+function renderBackCover(data) {
+  return createEl(`<section class="page back-green">
+    <div class="${assetClass(data.assets.backCoverCharacters)}" style="left:43mm;top:72mm;width:126mm;height:42mm;${assetStyle(data.assets.backCoverCharacters)}">back cover character asset</div>
+    <div class="back-title">VIPKID<br>Major Course<small>U${data.unit} Learning Cycle ${data.learningCycle}</small></div>
+    <div class="back-url">${data.website}</div>
+  </section>`);
+}
+
+function renderBook(data) {
+  const book = document.getElementById("book");
+  book.innerHTML = "";
+  const pages = [renderCover(data), renderCopyright(data), renderIntro(data), renderContents(data)];
+  (data.vocabulary.pages || []).forEach(p => pages.push(renderVocabPage(p, data)));
+  (data.phonics.pages || []).forEach(p => pages.push(renderPhonicsPage(p, data)));
+  (data.copying.pages || []).forEach(p => pages.push(renderCopyingPage(p, data)));
+  (data.hfw.pages || []).forEach(p => pages.push(renderHfwPage(p, data)));
+  (data.sentences.pages || []).forEach(p => pages.push(renderSentencesPage(p, data)));
+  pages.push(renderBackCover(data));
+  pages.forEach(p => book.appendChild(p));
+}
+
+function toggleGuides() {
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("debug"));
+}
+
+document.getElementById("jsonFile").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    renderBook(data);
+  } catch (err) {
+    alert("Could not import JSON: " + err.message);
+  }
+});
+
+renderBook(lessonData);
+</script>
+</body>
+</html>
